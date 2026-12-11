@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="es-DO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<meta name="description" content="MUSICÓLOGOS RD — La cultura del bajo nunca se apaga. Comunidad dominicana del car audio: publicaciones, mercado de equipos, garaje virtual, ranking, directorio de instaladores y calculadora de cajones.">
+<title>MUSICÓLOGOS RD — La cultura del bajo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header class="cabecera">
+  <div class="logo" aria-hidden="true">🔊</div>
+  <div>
+    <h1>MUSICÓLOGOS <span>RD</span></h1>
+    <p>La cultura del bajo nunca se apaga 🇩🇴</p>
+  </div>
+  <button id="btnInstalar" class="btn btn-rojo btn-pequeno oculto" type="button">Instalar</button>
+</header>
+
+<main id="contenido">
+  <!-- ============ INICIO ============ -->
+  <section id="vista-inicio" class="vista activa" aria-label="Inicio">
+    <div class="tarjeta bienvenida">
+      <h2>Comunidad del car audio dominicano</h2>
+      <p>Muestra tu máquina, tu chuchero y tu sistema. Publica, comenta y apoya a los musicólogos de tu provincia.</p>
+      <button class="btn btn-rojo" type="button" data-ir="publicar">＋ Publicar ahora</button>
+    </div>
+    <div id="estadoFeed" class="estado" role="status">Cargando publicaciones…</div>
+    <div id="feed"></div>
+  </section>
+
+  <!-- ============ MERCADO ============ -->
+  <section id="vista-mercado" class="vista" aria-label="Mercado">
+    <h2 class="titulo-vista">🛒 Mercado de equipos</h2>
+    <div class="filtros">
+      <label>Categoría
+        <select id="filtroCategoria">
+          <option value="">Todas</option>
+          <option value="bajos">Bajos / Subwoofers</option>
+          <option value="bocinas">Bocinas y tweeters</option>
+          <option value="plantas">Plantas / Amplificadores</option>
+          <option value="radios">Radios y DSP</option>
+          <option value="accesorios">Cables y accesorios</option>
+        </select>
+      </label>
+      <label>Provincia
+        <select id="filtroProvincia"></select>
+      </label>
+    </div>
+    <div id="estadoMercado" class="estado" role="status">Cargando productos…</div>
+    <div id="listaProductos" class="rejilla"></div>
+  </section>
+
+  <!-- ============ PUBLICAR ============ -->
+  <section id="vista-publicar" class="vista" aria-label="Publicar">
+    <h2 class="titulo-vista">＋ Publicar</h2>
+    <div class="pestanas" role="tablist">
+      <button id="tabPublicacion" class="pestana activa" type="button">Publicación</button>
+      <button id="tabProducto" class="pestana" type="button">Producto en venta</button>
+    </div>
+
+    <form id="formPublicacion" class="tarjeta formulario" novalidate>
+      <label>Tu nombre de musicólogo
+        <input id="pubAutor" type="text" maxlength="40" placeholder="Ej.: El Rey del Bajo" autocomplete="nickname">
+      </label>
+      <label>Provincia
+        <select id="pubProvincia"></select>
+      </label>
+      <label>¿Qué está pasando con tu sistema?
+        <textarea id="pubTexto" rows="4" maxlength="2000" placeholder="Ej.: Hoy monté dos bajos de 15&quot; y el carro tiembla 🔥"></textarea>
+      </label>
+      <p class="ayuda"><span id="contadorPub">0</span>/2000 caracteres · Máximo 10 publicaciones por día</p>
+      <p id="errorPublicacion" class="error oculto" role="alert"></p>
+      <button class="btn btn-rojo btn-bloque" type="submit">Publicar en la comunidad</button>
+    </form>
+
+    <form id="formProducto" class="tarjeta formulario oculto" novalidate>
+      <label>Título del producto
+        <input id="prodTitulo" type="text" maxlength="80" placeholder="Ej.: Bajo 15&quot; doble bobina">
+      </label>
+      <label>Categoría
+        <select id="prodCategoria">
+          <option value="bajos">Bajos / Subwoofers</option>
+          <option value="bocinas">Bocinas y tweeters</option>
+          <option value="plantas">Plantas / Amplificadores</option>
+          <option value="radios">Radios y DSP</option>
+          <option value="accesorios">Cables y accesorios</option>
+        </select>
+      </label>
+      <label>Precio (RD$)
+        <input id="prodPrecio" type="number" min="1" step="1" inputmode="numeric" placeholder="Ej.: 8500">
+      </label>
+      <label>Provincia
+        <select id="prodProvincia"></select>
+      </label>
+      <label>WhatsApp del vendedor (con código de área)
+        <input id="prodWhatsapp" type="tel" inputmode="tel" placeholder="Ej.: 8095551234" autocomplete="tel">
+      </label>
+      <label>Descripción
+        <textarea id="prodDescripcion" rows="3" maxlength="500" placeholder="Estado, marca, modelo, si aceptas cambio…"></textarea>
+      </label>
+      <p class="ayuda">Máximo 10 productos activos por vendedor.</p>
+      <p id="errorProducto" class="error oculto" role="alert"></p>
+      <button class="btn btn-rojo btn-bloque" type="submit">Publicar producto</button>
+    </form>
+  </section>
+
+  <!-- ============ RANKING ============ -->
+  <section id="vista-ranking" class="vista" aria-label="Ranking">
+    <h2 class="titulo-vista">🏆 Ranking de musicólogos</h2>
+    <p class="ayuda">Un voto por categoría. No puedes votar por ti mismo.</p>
+    <div class="filtros">
+      <label>Categoría
+        <select id="rankingCategoria">
+          <option value="general">General</option>
+          <option value="bajo">Rey del Bajo</option>
+          <option value="chuchero">Mejor Chuchero</option>
+          <option value="instalacion">Mejor Instalación</option>
+        </select>
+      </label>
+    </div>
+    <div id="estadoRanking" class="estado" role="status">Cargando ranking…</div>
+    <div id="listaRanking"></div>
+
+    <form id="formMiembro" class="tarjeta formulario" novalidate>
+      <h3>Añadir musicólogo al ranking</h3>
+      <label>Nombre
+        <input id="miembroNombre" type="text" maxlength="40" placeholder="Ej.: DJ Chuchero SD">
+      </label>
+      <label>Provincia
+        <select id="miembroProvincia"></select>
+      </label>
+      <label>Vehículo / sistema
+        <input id="miembroSistema" type="text" maxlength="80" placeholder="Ej.: Corolla 2018 · 4 bajos de 12&quot;">
+      </label>
+      <p id="errorMiembro" class="error oculto" role="alert"></p>
+      <button class="btn btn-rojo btn-bloque" type="submit">Añadir al ranking</button>
+    </form>
+  </section>
+
+  <!-- ============ PERFIL ============ -->
+  <section id="vista-perfil" class="vista" aria-label="Perfil">
+    <h2 class="titulo-vista">👤 Mi perfil y garaje</h2>
+
+    <form id="formPerfil" class="tarjeta formulario" novalidate>
+      <h3>Datos del musicólogo</h3>
+      <label>Nombre
+        <input id="perfilNombre" type="text" maxlength="40" placeholder="Tu nombre o apodo" autocomplete="name">
+      </label>
+      <label>Provincia
+        <select id="perfilProvincia"></select>
+      </label>
+      <label>Ciudad / sector
+        <input id="perfilCiudad" type="text" maxlength="60" placeholder="Ej.: Los Mina, Santo Domingo Este">
+      </label>
+      <label>Descripción
+        <textarea id="perfilBio" rows="2" maxlength="300" placeholder="Cuéntale a la comunidad quién eres…"></textarea>
+      </label>
+      <p id="errorPerfil" class="error oculto" role="alert"></p>
+      <button class="btn btn-rojo btn-bloque" type="submit">Guardar perfil</button>
+    </form>
+
+    <form id="formGaraje" class="tarjeta formulario" novalidate>
+      <h3>🚗 Garaje virtual</h3>
+      <label>Vehículo
+        <input id="garajeVehiculo" type="text" maxlength="60" placeholder="Ej.: Toyota Corolla">
+      </label>
+      <label>Año
+        <input id="garajeAno" type="number" min="1950" max="2100" inputmode="numeric" placeholder="Ej.: 2018">
+      </label>
+      <label>Bajos
+        <input id="garajeBajos" type="text" maxlength="80" placeholder="Ej.: 2 × 15&quot; doble bobina">
+      </label>
+      <label>Bocinas
+        <input id="garajeBocinas" type="text" maxlength="80" placeholder="Ej.: 4 medios 8&quot; + 2 tweeters">
+      </label>
+      <label>Planta / amplificador
+        <input id="garajePlanta" type="text" maxlength="80" placeholder="Ej.: Planta 3000W monoblock">
+      </label>
+      <label>Procesador DSP
+        <input id="garajeDsp" type="text" maxlength="80" placeholder="Ej.: DSP 8 canales (o «sin DSP»)">
+      </label>
+      <label>Cajón
+        <input id="garajeCajon" type="text" maxlength="80" placeholder="Ej.: Porteado 4.5 ft³ a 34 Hz">
+      </label>
+      <p id="errorGaraje" class="error oculto" role="alert"></p>
+      <button class="btn btn-rojo btn-bloque" type="submit">Guardar garaje</button>
+    </form>
+
+    <div class="tarjeta" id="fichaTecnica">
+      <h3>📋 Ficha técnica de mi sistema</h3>
+      <div id="contenidoFicha"><p class="ayuda">Guarda tu perfil y tu garaje para ver tu ficha técnica aquí.</p></div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>🛡️ Moderación</h3>
+      <p class="ayuda">Publicaciones reportadas, pendientes de revisión. Aprueba para volver a mostrarlas o rechaza para eliminarlas.</p>
+      <div id="listaModeracion"></div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>🔎 Explorar más</h3>
+      <div class="botones-columna">
+        <button class="btn btn-oscuro btn-bloque" type="button" data-ir="directorio">🏪 Directorio de negocios e instaladores</button>
+        <button class="btn btn-oscuro btn-bloque" type="button" data-ir="calculadora">🧮 Calculadora de car audio</button>
+        <button class="btn btn-oscuro btn-bloque" type="button" data-ir="pro">⭐ MUSICÓLOGOS PRO</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DIRECTORIO ============ -->
+  <section id="vista-directorio" class="vista" aria-label="Directorio de negocios">
+    <h2 class="titulo-vista">🏪 Negocios e instaladores</h2>
+    <div class="filtros">
+      <label>Provincia
+        <select id="filtroNegocioProvincia"></select>
+      </label>
+    </div>
+    <div id="estadoDirectorio" class="estado" role="status">Cargando directorio…</div>
+    <div id="listaNegocios"></div>
+
+    <form id="formNegocio" class="tarjeta formulario" novalidate>
+      <h3>Añadir negocio o instalador</h3>
+      <label>Nombre del negocio
+        <input id="negocioNombre" type="text" maxlength="60" placeholder="Ej.: Audio Pro Santiago">
+      </label>
+      <label>Tipo
+        <select id="negocioTipo">
+          <option value="Tienda de car audio">Tienda de car audio</option>
+          <option value="Instalador">Instalador</option>
+          <option value="Fabricante de cajones">Fabricante de cajones</option>
+          <option value="Técnico de sonido">Técnico de sonido</option>
+          <option value="Reparación">Reparación</option>
+        </select>
+      </label>
+      <label>Provincia
+        <select id="negocioProvincia"></select>
+      </label>
+      <label>Teléfono / WhatsApp
+        <input id="negocioTelefono" type="tel" inputmode="tel" placeholder="Ej.: 8095551234">
+      </label>
+      <label>Dirección o referencia
+        <input id="negocioDireccion" type="text" maxlength="100" placeholder="Ej.: Av. Duarte, frente a la bomba">
+      </label>
+      <p id="errorNegocio" class="error oculto" role="alert"></p>
+      <button class="btn btn-rojo btn-bloque" type="submit">Añadir al directorio</button>
+    </form>
+  </section>
+
+  <!-- ============ CALCULADORA ============ -->
+  <section id="vista-calculadora" class="vista" aria-label="Calculadora de car audio">
+    <h2 class="titulo-vista">🧮 Calculadora de car audio</h2>
+
+    <form id="formCajon" class="tarjeta formulario" novalidate>
+      <h3>Volumen interno del cajón</h3>
+      <p class="ayuda">Medidas internas en centímetros.</p>
+      <label>Ancho (cm)<input id="cajonAncho" type="number" min="0" step="any" inputmode="decimal" placeholder="80"></label>
+      <label>Alto (cm)<input id="cajonAlto" type="number" min="0" step="any" inputmode="decimal" placeholder="40"></label>
+      <label>Fondo (cm)<input id="cajonFondo" type="number" min="0" step="any" inputmode="decimal" placeholder="40"></label>
+      <p id="errorCajon" class="error oculto" role="alert"></p>
+      <button class="btn btn-rojo btn-bloque" type="submit">Calcular volumen</button>
+      <p id="resultadoCajon" class="resultado oculto" role="status"></p>
+    </form>
+
+    <form id="formConversion" class="tarjeta formulario" novalidate>
+      <h3>Pulgadas ↔ centímetros</h3>
+      <label>Valor<input id="convValor" type="number" step="any" inputmode="decimal" placeholder="15"></label>
+      <label>Convertir
+        <select id="convDireccion">
+          <option value="in-cm">Pulgadas → centímetros</option>
+          <option value="cm-in">Centímetros → pulgadas</option>
+        </select>
+      </label>
+      <p id="errorConversion" class="error oculto" role="alert"></p>
+      <button class="btn btn-rojo btn-bloque" type="submit">Convertir</button>
+      <p id="resultadoConversion" class="resultado oculto" role="status"></p>
+    </form>
+
+    <form id="formImpedancia" class="tarjeta formulario" novalidate>
+      <h3>Impedancia de bobinas / bajos</h3>
+      <label>Cantidad de bobinas o bajos iguales
+        <input id="impCantidad" type="number" min="1" max="16" step="1" inputmode="numeric" placeholder="2">
+      </label>
+      <label>Impedancia de cada uno (Ω)
+        <input id="impOhms" type="number" min="0" step="any" inputmode="decimal" placeholder="4">
+      </label>
+      <label>Conexión
+        <select id="impConexion">
+          <option value="paralelo">Paralelo</option>
+          <option value="serie">Serie</option>
+        </select>
+      </label>
+      <p id="errorImpedancia" class="error oculto" role="alert"></p>
+      <button class="btn btn-rojo btn-bloque" type="submit">Calcular impedancia</button>
+      <p id="resultadoImpedancia" class="resultado oculto" role="status"></p>
+    </form>
+
+    <div class="tarjeta advertencia">
+      <h3>⚠️ Seguridad primero</h3>
+      <p>Estos cálculos son estimaciones, no mediciones reales. Nunca conectes una planta por debajo de la impedancia mínima que soporta, usa cables y fusibles del calibre correcto, y desconecta la batería antes de trabajar en la instalación. Si no estás seguro, busca un instalador profesional.</p>
+    </div>
+  </section>
+
+  <!-- ============ PRO ============ -->
+  <section id="vista-pro" class="vista" aria-label="MUSICÓLOGOS PRO">
+    <h2 class="titulo-vista">⭐ MUSICÓLOGOS PRO</h2>
+    <p class="ayuda">Planes para negocios e instaladores. Por ahora solo registramos tu interés: no se cobra nada dentro de la app.</p>
+    <div class="rejilla">
+      <article class="tarjeta plan">
+        <h3>Directorio básico</h3>
+        <p class="precio">Gratis</p>
+        <ul><li>Negocio en el directorio</li><li>Botones de llamada y WhatsApp</li></ul>
+        <button class="btn btn-oscuro btn-bloque" type="button" data-plan="Directorio básico (gratis)">Me interesa</button>
+      </article>
+      <article class="tarjeta plan destacado">
+        <h3>Negocio destacado</h3>
+        <p class="precio">RD$500<span>/mes</span></p>
+        <ul><li>Aparece primero en tu provincia</li><li>Insignia de negocio verificado</li><li>Publicaciones promocionadas</li></ul>
+        <button class="btn btn-rojo btn-bloque" type="button" data-plan="Negocio destacado RD$500/mes">Me interesa</button>
+      </article>
+      <article class="tarjeta plan">
+        <h3>Instalador destacado</h3>
+        <p class="precio">RD$350<span>/mes</span></p>
+        <ul><li>Perfil destacado de instalador</li><li>Contacto directo por WhatsApp</li></ul>
+        <button class="btn btn-oscuro btn-bloque" type="button" data-plan="Instalador destacado RD$350/mes">Me interesa</button>
+      </article>
+      <article class="tarjeta plan">
+        <h3>Publicación patrocinada</h3>
+        <p class="precio">RD$200<span>/publicación</span></p>
+        <ul><li>Tu producto o publicación arriba en el feed</li></ul>
+        <button class="btn btn-oscuro btn-bloque" type="button" data-plan="Publicación patrocinada RD$200">Me interesa</button>
+      </article>
+    </div>
+
+    <form id="formPro" class="tarjeta formulario oculto" novalidate>
+      <h3>Registrar interés</h3>
+      <p class="ayuda">Plan elegido: <strong id="planElegido"></strong></p>
+      <label>Tu nombre o negocio
+        <input id="proNombre" type="text" maxlength="60" placeholder="Ej.: Audio Pro Santiago">
+      </label>
+      <label>WhatsApp de contacto
+        <input id="proWhatsapp" type="tel" inputmode="tel" placeholder="Ej.: 8095551234">
+      </label>
+      <p id="errorPro" class="error oculto" role="alert"></p>
+      <button class="btn btn-rojo btn-bloque" type="submit">Registrar mi interés</button>
+    </form>
+    <div id="listaInteresesPro"></div>
+  </section>
+</main>
+
+<nav class="navegacion" aria-label="Navegación principal">
+  <button type="button" data-ir="inicio" class="nav-btn activa"><span aria-hidden="true">🏠</span>Inicio</button>
+  <button type="button" data-ir="mercado" class="nav-btn"><span aria-hidden="true">🛒</span>Mercado</button>
+  <button type="button" data-ir="publicar" class="nav-btn nav-publicar"><span aria-hidden="true">＋</span>Publicar</button>
+  <button type="button" data-ir="ranking" class="nav-btn"><span aria-hidden="true">🏆</span>Ranking</button>
+  <button type="button" data-ir="perfil" class="nav-btn"><span aria-hidden="true">👤</span>Perfil</button>
+</nav>
+
+<div id="aviso" class="aviso oculto" role="status" aria-live="polite"></div>
+
+<script src="js/datos.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
